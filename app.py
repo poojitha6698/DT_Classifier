@@ -1,81 +1,178 @@
 import streamlit as st
 import pandas as pd
 import joblib
+import matplotlib.pyplot as plt
+
+from sklearn import tree
 
 from src.data_loader import load_data
+
 from src.preprocessing import preprocess_data
 
-from src.eda import correlation_heatmap
-from src.eda import target_distribution
-from src.eda import age_distribution
-from src.eda import balance_distribution
+from src.eda import (
+    plot_target_distribution,
+    plot_age_distribution,
+    plot_balance_distribution,
+    plot_heatmap
+)
 
-# Page Config
-st.set_page_config(page_title="Decision Tree Classification", layout="wide")
+# ==========================================
+# PAGE CONFIG
+# ==========================================
 
-# Title
+st.set_page_config(
+    page_title="Decision Tree Classification",
+    layout="wide"
+)
+
 st.title("Decision Tree Classification ML Project")
 
-# Load Dataset
+# ==========================================
+# LOAD DATASET
+# ==========================================
+
 df = load_data('dataset/Churn_Modelling.csv')
 
-# Dataset Preview
+# ==========================================
+# DATASET DETAILS
+# ==========================================
+
 st.subheader("Dataset Preview")
+
 st.dataframe(df.head())
 
-# Dataset Shape
 st.subheader("Dataset Shape")
+
 st.write(df.shape)
 
-# Dataset Columns
 st.subheader("Dataset Columns")
+
 st.write(df.columns.tolist())
 
-# Statistical Summary
 st.subheader("Statistical Summary")
+
 st.write(df.describe())
 
-# Missing Values
 st.subheader("Missing Values")
+
 st.write(df.isnull().sum())
 
-# Preprocessing
+# ==========================================
+# PREPROCESSING
+# ==========================================
+
 processed_df = preprocess_data(df.copy())
 
-# EDA Section
+# ==========================================
+# EDA
+# ==========================================
+
 st.header("Exploratory Data Analysis (EDA)")
 
-# Target Distribution
 st.subheader("Target Variable Distribution")
-fig1 = target_distribution(processed_df)
+
+fig1 = plot_target_distribution(processed_df)
+
 st.pyplot(fig1)
 
-# Age Distribution
 st.subheader("Age Distribution")
-fig2 = age_distribution(processed_df)
+
+fig2 = plot_age_distribution(processed_df)
+
 st.pyplot(fig2)
 
-# Balance Distribution
 st.subheader("Balance Distribution")
-fig3 = balance_distribution(processed_df)
+
+fig3 = plot_balance_distribution(processed_df)
+
 st.pyplot(fig3)
 
-# Correlation Heatmap
 st.subheader("Correlation Heatmap")
-fig4 = correlation_heatmap(processed_df)
+
+fig4 = plot_heatmap(processed_df)
+
 st.pyplot(fig4)
 
-# Load Saved Model
-model = joblib.load('saved_models/decision_tree_model.pkl')
+# ==========================================
+# LOAD MODELS
+# ==========================================
 
-scaler = joblib.load('saved_models/scaler.pkl')
+pre_model = joblib.load(
+    'saved_models/pre_pruning_model.pkl'
+)
 
-# Prediction Section
+post_model = joblib.load(
+    'saved_models/post_pruning_model.pkl'
+)
+
+scaler = joblib.load(
+    'saved_models/scaler.pkl'
+)
+
+# ==========================================
+# MODEL SELECTION
+# ==========================================
+
+st.header("Select Model")
+
+model_option = st.selectbox(
+    "Choose Model",
+    [
+        "Pre Pruning Model",
+        "Post Pruning Model"
+    ]
+)
+
+if model_option == "Pre Pruning Model":
+    model = pre_model
+else:
+    model = post_model
+
+# ==========================================
+# TREE VISUALIZATION
+# ==========================================
+
+st.header("Decision Tree Visualization")
+
+fig, ax = plt.subplots(figsize=(25,12))
+
+tree.plot_tree(
+    model,
+    filled=True,
+    feature_names=[
+        'CreditScore',
+        'Geography',
+        'Gender',
+        'Age',
+        'Tenure',
+        'Balance',
+        'NumOfProducts',
+        'HasCrCard',
+        'IsActiveMember',
+        'EstimatedSalary'
+    ],
+    class_names=['Stay', 'Exit']
+)
+
+st.pyplot(fig)
+
+# ==========================================
+# PREDICTION SECTION
+# ==========================================
+
 st.header("Customer Churn Prediction")
 
 credit_score = st.number_input("Credit Score")
-geography = st.selectbox("Geography", [0,1,2])
-gender = st.selectbox("Gender", [0,1])
+
+geography = st.selectbox(
+    "Geography",
+    [0,1,2]
+)
+
+gender = st.selectbox(
+    "Gender",
+    [0,1]
+)
 
 age = st.number_input("Age")
 
@@ -85,11 +182,21 @@ balance = st.number_input("Balance")
 
 num_products = st.number_input("Number of Products")
 
-has_card = st.selectbox("Has Credit Card", [0,1])
+has_card = st.selectbox(
+    "Has Credit Card",
+    [0,1]
+)
 
-active_member = st.selectbox("Is Active Member", [0,1])
+active_member = st.selectbox(
+    "Is Active Member",
+    [0,1]
+)
 
 salary = st.number_input("Estimated Salary")
+
+# ==========================================
+# PREDICT BUTTON
+# ==========================================
 
 if st.button("Predict"):
 
@@ -111,6 +218,13 @@ if st.button("Predict"):
     prediction = model.predict(input_scaled)
 
     if prediction[0] == 1:
-        st.error("Customer is likely to Exit")
+
+        st.error(
+            "Customer is likely to Exit"
+        )
+
     else:
-        st.success("Customer is likely to Stay")
+
+        st.success(
+            "Customer is likely to Stay"
+        )

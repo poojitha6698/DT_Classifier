@@ -1,18 +1,7 @@
 import matplotlib.pyplot as plt
 import seaborn as sns
 
-def correlation_heatmap(df):
-
-    fig, ax = plt.subplots(figsize=(12,6))
-
-    sns.heatmap(df.corr(), annot=True, cmap='coolwarm', ax=ax)
-
-    plt.title("Correlation Heatmap")
-
-    return fig
-
-
-def target_distribution(df):
+def plot_target_distribution(df):
 
     fig, ax = plt.subplots(figsize=(6,4))
 
@@ -23,7 +12,7 @@ def target_distribution(df):
     return fig
 
 
-def age_distribution(df):
+def plot_age_distribution(df):
 
     fig, ax = plt.subplots(figsize=(8,5))
 
@@ -34,12 +23,23 @@ def age_distribution(df):
     return fig
 
 
-def balance_distribution(df):
+def plot_balance_distribution(df):
 
     fig, ax = plt.subplots(figsize=(8,5))
 
     sns.histplot(df['Balance'], kde=True, ax=ax)
 
     plt.title("Balance Distribution")
+
+    return fig
+
+
+def plot_heatmap(df):
+
+    fig, ax = plt.subplots(figsize=(12,6))
+
+    sns.heatmap(df.corr(), annot=True, cmap='coolwarm', ax=ax)
+
+    plt.title("Correlation Heatmap")
 
     return fig

@@ -1,9 +1,20 @@
 import joblib
 
-def save_model(model, scaler):
+def save_models(pre_model, post_model, scaler):
 
-    joblib.dump(model, 'saved_models/decision_tree_model.pkl')
+    joblib.dump(
+        pre_model,
+        'saved_models/pre_pruning_model.pkl'
+    )
 
-    joblib.dump(scaler, 'saved_models/scaler.pkl')
+    joblib.dump(
+        post_model,
+        'saved_models/post_pruning_model.pkl'
+    )
 
-    print("Model Saved Successfully")
+    joblib.dump(
+        scaler,
+        'saved_models/scaler.pkl'
+    )
+
+    print("Models Saved Successfully")
